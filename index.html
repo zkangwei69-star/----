@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>聖誕祝福布告欄</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Microsoft JhengHei", sans-serif;
+      background-color: #2b2e30;
+      background-image: linear-gradient(rgba(10, 18, 15, 0.2), rgba(10, 18, 15, 0.35)),
+                        url('images/imaged.webp');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: #ffffff;
+      margin: 0;
+      min-height: 100vh;
+      padding: 20px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* 上方標題與按鈕 */
+    .top-bar {
+      position: relative;
+      z-index: 20;
+      text-align: center;
+      margin-bottom: 16px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .top-bar h1 {
+      margin: 0 0 6px 0;
+      font-size: 24px;
+    }
+
+    .top-bar p {
+      margin: 0 0 8px 0;
+      font-size: 14px;
+    }
+
+    .open-btn {
+      background-color: #facc15;
+      color: #1e293b;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 18px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    /* 獨立的白色圓角填寫表單 */
+    .form-section {
+      position: relative;
+      z-index: 30;
+      background-color: #ffffff;
+      color: #1e293b;
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto 24px auto;
+      padding: 22px 20px;
+      border-radius: 20px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6);
+      text-align: left;
+    }
+
+    .form-section h2 {
+      text-align: center;
+      color: #882d2d;
+      margin-top: 0;
+      margin-bottom: 14px;
+      font-size: 20px;
+    }
+
+    .field-label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 5px;
+      font-size: 14px;
+      color: #334155;
+    }
+
+    .form-section input,
+    .form-section textarea,
+    .form-section select {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      background-color: #ffffff;
+    }
+
+    .form-section textarea {
+      height: 80px;
+      resize: vertical;
+    }
+
+    .submit-btn {
+      width: 100%;
+      background-color: #9e3b3b;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .submit-btn:disabled {
+      background-color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    /* 左下角裁切後的窄版布告欄 */
+    .bulletin-board {
+      position: fixed;
+      left: 20px;
+      bottom: 20px;
+      width: 23vw;
+      max-width: 300px;
+      min-width: 170px;
+      height: 50vh;
+      min-height: 240px;
+      z-index: 10;
+      background-color: #c89d6c;
+      background-image: radial-gradient(rgba(120, 72, 30, 0.22) 1px, transparent 0);
+      background-size: 12px 12px;
+      border: 10px solid #6b3e1e;
+      border-radius: 14px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.7), inset 0 0 18px rgba(60, 30, 10, 0.45);
+      padding: 10px;
+      overflow-y: auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 6px;
+    }
+
+    /* 布告欄上的小便利貼卡片 */
+    .note-card {
+      width: 66px;
+      padding: 5px 4px;
+      border-radius: 4px;
+      box-shadow: 2px 3px 6px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.15s ease;
+    }
+
+    .note-card:hover {
+      transform: scale(1.06);
+    }
+
+    .pin {
+      width: 8px;
+      height: 8px;
+      background-color: #dc2626;
+      border-radius: 50%;
+      margin: 0 auto 2px auto;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    }
+
+    .pet {
+      font-size: 18px;
+      line-height: 1.15;
+      margin-bottom: 2px;
+    }
+
+    .nick {
+      font-weight: bold;
+      font-size: 10px;
+      word-break: break-word;
+    }
+
+    .tap-hint {
+      font-size: 8px;
+      opacity: 0.8;
+      margin-top: 2px;
+    }
+
+    /* 點擊便利貼後跳出的放大查看視窗 */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.65);
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .modal-card {
+      background-color: #ffffff;
+      color: #1e293b;
+      max-width: 360px;
+      width: 100%;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+
+    .modal-pet {
+      font-size: 46px;
+      margin-bottom: 8px;
+    }
+
+    .modal-sign {
+      border-radius: 12px;
+      padding: 16px 14px;
+      margin: 10px 0 18px 0;
+      word-break: break-word;
+    }
+
+    .modal-nick {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .modal-wish {
+      font-size: 15px;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+
+    .close-btn {
+      background-color: #1e293b;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 24px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 上方標題與按鈕 -->
+  <div class="top-bar">
+    <h1>🎄 聖誕祝福布告欄</h1>
+    <p>目前已貼 <strong><span id="count">0</span></strong> 張（先寫完自己的卡片才能點開看別人的祝福）</p>
+    <button class="open-btn" onclick="showForm()">✍️ 寫一張聖誕小卡</button>
+  </div>
+
+  <!-- 獨立填表單區 -->
+  <div class="form-section" id="formSection">
+    <h2>🎁 製作你的聖誕小卡</h2>
+
+    <label class="field-label" for="nickInput">建立暱稱</label>
+    <input type="text" id="nickInput" placeholder="請輸入你的名字">
+
+    <label class="field-label" for="wishInput">你的聖誕祝福</label>
+    <textarea id="wishInput" placeholder="寫下你想對大家說的話..."></textarea>
+
+    <label class="field-label" for="animalSelect">選擇代表你的小動物</label>
+    <select id="animalSelect">
+      <option value="🦌">🦌 聖誕馴鹿</option>
+      <option value="🐶">🐶 可愛小狗</option>
+      <option value="🐱">🐱 呆萌貓咪</option>
+      <option value="🐻">🐻 暖暖小熊</option>
+      <option value="🐧">🐧 聖誕企鵝</option>
+      <option value="🐰">🐰 軟萌兔子</option>
+      <option value="🦊">🦊 機靈狐狸</option>
+      <option value="🐼">🐼 圓滾熊貓</option>
+    </select>
+
+    <label class="field-label" for="colorSelect">選擇便利貼顏色</label>
+    <select id="colorSelect">
+      <option value="pink">粉紅色</option>
+      <option value="red">聖誕紅</option>
+      <option value="green">聖誕綠</option>
+      <option value="gold">溫暖金</option>
+    </select>
+
+    <button class="submit-btn" id="submitBtn" onclick="publishWish()">📌 貼上布告欄</button>
+  </div>
+
+  <!-- 左下角窄版木頭布告欄 -->
+  <div class="bulletin-board" id="board"></div>
+
+  <!-- 點擊便利貼跳出的完整內容視窗 -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="closeModalByBackdrop(event)">
+    <div class="modal-card">
+      <div class="modal-pet" id="modalPet">🦌</div>
+      <div class="modal-sign" id="modalSign">
+        <div class="modal-nick" id="modalNick"></div>
+        <div class="modal-wish" id="modalWish"></div>
+      </div>
+      <button class="close-btn" onclick="closeModal()">關閉</button>
+    </div>
+  </div>
+
+  <script>
+    // 若要串接 Google Apps Script 讓 80 人同步，把部署網址貼在這裡
+    const API_URL = "";
+
+    let renderedCount = 0;
+    let isSyncing = false;
+    let hasSubmitted = false;
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getNoteStyle(color) {
+      if (color === "red") {
+        return "background-color: #b91c1c; color: #ffffff;";
+      }
+      if (color === "green") {
+        return "background-color: #15803d; color: #ffffff;";
+      }
+      if (color === "gold") {
+        return "background-color: #fef3c7; color: #78350f;";
+      }
+      return "background-color: #fbcfe8; color: #831843;";
+    }
+
+    function openModal(nick, wish, animal, color) {
+      if (!hasSubmitted) {
+        alert("🎁 請先寫完並貼上你的聖誕小卡，才能看別人的祝福喔！");
+        showForm();
+        return;
+      }
+
+      document.getElementById("modalPet").textContent = animal;
+      document.getElementById("modalNick").textContent = nick;
+      document.getElementById("modalWish").textContent = wish;
+      document.getElementById("modalSign").style.cssText =
+        "border-radius: 12px; padding: 16px 14px; margin: 10px 0 18px 0; word-break: break-word; " +
+        getNoteStyle(color);
+      document.getElementById("modalBackdrop").style.display = "flex";
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").style.display = "none";
+    }
+
+    function closeModalByBackdrop(event) {
+      if (event.target.id === "modalBackdrop") {
+        closeModal();
+      }
+    }
+
+    function addNoteToBoard(nick, wish, animal, color) {
+      const board = document.getElementById("board");
+      const note = document.createElement("div");
+      note.className = "note-card";
+      note.style.cssText = getNoteStyle(color);
+      note.innerHTML =
+        '<div class="pin"></div>' +
+        '<div class="pet">' + escapeHtml(animal || "🦌") + '</div>' +
+        '<div class="nick">' + escapeHtml(nick) + '</div>' +
+        '<div class="tap-hint">點我看內容</div>';
+
+      note.onclick = function () {
+        openModal(nick, wish, animal, color);
+      };
+
+      board.appendChild(note);
+      renderedCount = renderedCount + 1;
+      document.getElementById("count").textContent = renderedCount;
+    }
+
+    async function syncFromCloud() {
+      if (!API_URL || isSyncing) return;
+      isSyncing = true;
+      try {
+        const res = await fetch(API_URL, { cache: "no-store" });
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length > renderedCount) {
+          for (let i = renderedCount; i < rows.length; i++) {
+            addNoteToBoard(rows[i].nick, rows[i].wish, rows[i].animal, rows[i].color);
+          }
+        }
+      } catch (err) {
+        console.error("同步失敗：", err);
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    async function publishWish() {
+      const nickInput = document.getElementById("nickInput");
+      const wishInput = document.getElementById("wishInput");
+      const animal = document.getElementById("animalSelect").value;
+      const color = document.getElementById("colorSelect").value;
+      const submitBtn = document.getElementById("submitBtn");
+
+      const nick = nickInput.value.trim();
+      const wish = wishInput.value.trim();
+
+      if (nick === "" || wish === "") {
+        alert("請先輸入暱稱和聖誕祝福喔！");
+        return;
+      }
+
+      if (!API_URL) {
+        addNoteToBoard(nick, wish, animal, color);
+        hasSubmitted = true;
+        nickInput.value = "";
+        wishInput.value = "";
+        document.getElementById("formSection").style.display = "none";
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "張貼中...";
+
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ nick, wish, animal, color })
+        });
+        hasSubmitted = true;
+        nickInput.value = "";
+        wishInput.value = "";
+        document.getElementById("formSection").style.display = "none";
+        await syncFromCloud();
+      } catch (err) {
+        alert("張貼失敗，請稍後再試！");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "📌 貼上布告欄";
+      }
+    }
+
+    function showForm() {
+      document.getElementById("formSection").style.display = "block";
+    }
+
+    if (API_URL) {
+      syncFromCloud();
+      setInterval(syncFromCloud, 4000);
+    }
+  </script>
+
+</body>
+</html>
